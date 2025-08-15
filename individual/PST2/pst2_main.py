@@ -36,8 +36,8 @@ def save_data(path=DATA_FILE):
     print("Data saved successfully.")
 
 
+
 # --- Full CRUD for Core Data ---
-# Note: We are now working with lists of dictionaries, not lists of objects.
 
 def add_teacher(name, speciality):
     """Adds a teacher dictionary to the data store."""
@@ -103,6 +103,8 @@ def remove_student(student_id):
         if student['id'] == student_id:
             app_data['students'] = [student for student in app_data['students'] if student['id'] != student_id]
 
+
+
 # --- New Receptionist Features ---
 def check_in(student_id, course_id, timestamp=None):
     """Records a student's attendance for a course."""
@@ -144,3 +146,80 @@ def print_student_card(student_id):
         print(f"Printed student card to {filename}.")
     else:
         print(f"Error: Could not print card, student {student_id} not found.")
+
+
+
+# --- Main Application Loop ---
+def main():
+    """Main function to run the MSMS application."""
+    load_data() # Load all data from file at startup.
+
+    while True:
+        print("\n===== MSMS v2 (Persistent) =====")
+        print("1. Check-in Student")
+        print("2. Print Student Card")
+        print("3. Update Teacher Info")
+        print("4. Remove Student")
+        print("q. Quit and Save")
+        
+        choice = input("Enter your choice: ")
+        
+        made_change = False # A flag to track if we need to save
+        if choice == '1':
+            # Gets student_id and course_id from user, then call check_in().
+            try:
+                student_id = int(input("Enter Student ID: "))
+                course_id = input("Enter Course ID: ")
+                check_in(student_id, course_id)
+                made_change = True
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")
+        elif choice == '2':
+            # Gets student_id, then call print_student_card().
+            try:
+                student_id = int(input("Enter Student ID: "))
+                print_student_card(student_id)
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")    
+            # No change made, so no save needed
+        elif choice == '3':
+            # Gets teacher_id and new details, then call update_teacher().
+            try:
+                teacher_id = int(input("Enter teacher ID: "))
+                name = input("Enter new name (leave blank to keep current): ")
+                speciality = input("Enter new speciality (leave blank to keep current): ")
+                # Only pass the fields that have non-empty values
+                fields = {}
+                if name:
+                    fields['name'] = name
+                if speciality:
+                    fields['speciality'] = speciality
+                if fields:
+                    update_teacher(teacher_id, **fields)
+                    made_change = True
+                else:
+                    print("No changes made.")
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")
+        elif choice == '4':
+            # Gets student_id, then call remove_student().
+            try:
+                student_id = int(input("Enter student ID to remove: "))
+                remove_student(student_id)
+                made_change = True
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.") 
+        elif choice.lower() == 'q' or choice.lower() == 'quit':
+            print("Saving final changes and exiting.")
+            break
+        else:
+            print("Invalid choice.")
+            
+        if made_change:
+            save_data() # Save the data immediately after any change.
+
+    save_data() # One final save on exit.
+
+# --- Program Start ---
+if __name__ == "__main__":
+    main()
