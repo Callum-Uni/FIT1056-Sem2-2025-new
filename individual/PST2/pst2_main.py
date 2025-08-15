@@ -44,7 +44,7 @@ def add_teacher(name, speciality):
     # Gets the next teacher ID
     teacher_id = app_data['next_teacher_id']
     # Creates a new teacher dictionary
-    new_teacher = {"id": teacher_id, "name": name, "speciality": speciality}
+    new_teacher = {"id": teacher_id, "name": name, "speciality": [speciality]}
     # Appends the new dictionary
     app_data['teachers'].append(new_teacher)
     # Increments the 'next_teacher_id'
@@ -68,22 +68,24 @@ def remove_teacher(teacher_id):
     for teacher in app_data['teachers']:
         if teacher['id'] == teacher_id:
             app_data['teachers'] = [teacher for teacher in app_data['teachers'] if teacher['id'] != teacher_id]
-    # If found, use the .remove() method on the list to delete it.
-    # A list comprehension is a clean way to do this:
-    # app_data['teachers'] = [s for s in app_data['teachers'] if s['id'] != teacher_id]
+            teacher_found = True
+            break
+    if teacher_found:
+        print(f"Teacher with ID {teacher_id} removed.")
+    else:
+        print(f"Error: Teacher with ID {teacher_id} not found.")
 
 def add_student(name, instrument):
     """Adds a student dictionary to the data store."""
     # Gets the next student ID
     student_id = app_data['next_student_id']
     # Creates a new student dictionary
-    new_student = {"id": student_id, "name": name, "instrument": instrument}
+    new_student = {"id": student_id, "name": name, "enrolled_in": [instrument]}
     # Appends the new dictionary
     app_data['students'].append(new_student)
     # Increments the 'next_student_id'
     app_data['next_student_id'] += 1
     print(f"Core: Student '{name}' added.")
-
 
 def update_student(student_id, **fields):
     """Finds a student by ID and updates their data with provided fields."""
@@ -102,12 +104,24 @@ def remove_student(student_id):
     for student in app_data['students']:
         if student['id'] == student_id:
             app_data['students'] = [student for student in app_data['students'] if student['id'] != student_id]
+            student_found = True
+            break
+    if student_found:
+        print(f"Student with ID {student_id} removed.")
+    else:
+        print(f"Error: Student with ID {student_id} not found.")
 
 
 
 # --- New Receptionist Features ---
 def check_in(student_id, course_id, timestamp=None):
     """Records a student's attendance for a course."""
+    # Check if student exists
+    student_exists = any(student['id'] == student_id for student in app_data['students'])
+    if not student_exists:
+        print(f"Error: Student with ID {student_id} not found.")
+        return
+    
     if timestamp is None:
         # Gets the current time as a string
         timestamp = datetime.datetime.now().isoformat()
@@ -147,6 +161,16 @@ def print_student_card(student_id):
     else:
         print(f"Error: Could not print card, student {student_id} not found.")
 
+def list_teachers():
+    # Loops through every student and prints them
+    for teacher in app_data['teachers']:
+        print(f"\nID: {teacher['id']}, Name: {teacher['name']}\nTeaches: {', '.join(teacher.get('speciality', []))}")
+
+def list_students():
+    # Loops through every student and prints them
+    for student in app_data['students']:
+        print(f"\nID: {student['id']}, Name: {student['name']}\nEnrolled In: {', '.join(student.get('enrolled_in', []))}")
+
 
 
 # --- Main Application Loop ---
@@ -156,36 +180,37 @@ def main():
 
     while True:
         print("\n===== MSMS v2 (Persistent) =====")
-        print("1. Check-in Student")
-        print("2. Print Student Card")
+        print("1. Add Teacher")
+        print("2. Add Student")
         print("3. Update Teacher Info")
-        print("4. Remove Student")
+        print("4. Update Student Info")
+        print("5. Check-in Student")
+        print("6. Print Student Card")
+        print("7. Remove Teacher")
+        print("8. Remove Student")  
+        print("9. List All Teachers")
+        print("10. List All Students")
         print("q. Quit and Save")
         
         choice = input("Enter your choice: ")
         
         made_change = False # A flag to track if we need to save
         if choice == '1':
-            # Gets student_id and course_id from user, then call check_in().
-            try:
-                student_id = int(input("Enter Student ID: "))
-                course_id = input("Enter Course ID: ")
-                check_in(student_id, course_id)
-                made_change = True
-            except ValueError:
-                print(f"\nInvalid ID. Please enter a number.")
+            # Gets name and speciality for new teacher.
+            name = input("Enter new Teacher name: ")
+            speciality = input("Enter new Teacher speciality: " )
+            add_teacher(name,speciality)
+            made_change = True
         elif choice == '2':
-            # Gets student_id, then call print_student_card().
-            try:
-                student_id = int(input("Enter Student ID: "))
-                print_student_card(student_id)
-            except ValueError:
-                print(f"\nInvalid ID. Please enter a number.")    
-            # No change made, so no save needed
+            # Gets name and instrument for new student.
+            name = input("Enter new Student name: ")
+            instrument = input("Enter new Student instrument: " )
+            add_student(name,instrument)
+            made_change = True
         elif choice == '3':
             # Gets teacher_id and new details, then call update_teacher().
             try:
-                teacher_id = int(input("Enter teacher ID: "))
+                teacher_id = int(input("Enter Teacher ID: "))
                 name = input("Enter new name (leave blank to keep current): ")
                 speciality = input("Enter new speciality (leave blank to keep current): ")
                 # Only pass the fields that have non-empty values
@@ -202,13 +227,61 @@ def main():
             except ValueError:
                 print(f"\nInvalid ID. Please enter a number.")
         elif choice == '4':
-            # Gets student_id, then call remove_student().
+            # Gets student_id and new details, then call update_student().
             try:
-                student_id = int(input("Enter student ID to remove: "))
-                remove_student(student_id)
+                student_id = int(input("Enter Student ID: "))
+                name = input("Enter new name (leave blank to keep current): ")
+                instrument = input("Enter new instrument (leave blank to keep current): ")
+                # Only pass the fields that have non-empty values
+                fields = {}
+                if name:
+                    fields['name'] = name
+                if instrument:
+                    fields['instrument'] = instrument
+                if fields:
+                    update_student(student_id, **fields)
+                    made_change = True
+                else:
+                    print("No changes made.")
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")
+        elif choice == '5':
+            # Gets student_id and course_id from user, then call check_in().
+            try:
+                student_id = int(input("Enter Student ID: "))
+                course_id = input("Enter Course ID: ")
+                check_in(student_id, course_id)
+                made_change = True
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")
+        elif choice == '6':
+            # Gets student_id, then call print_student_card().
+            try:
+                student_id = int(input("Enter Student ID: "))
+                print_student_card(student_id)
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")    
+            # No change made, so no save needed
+        elif choice == '7':
+            # Gets teacher_id, then call remove_teacher().
+            try:
+                teacher_id = int(input("Enter Teacher ID to remove: "))
+                remove_teacher(teacher_id)
                 made_change = True
             except ValueError:
                 print(f"\nInvalid ID. Please enter a number.") 
+        elif choice == '8':
+            # Gets student_id, then call remove_student().
+            try:
+                student_id = int(input("Enter Student ID to remove: "))
+                remove_student(student_id)
+                made_change = True
+            except ValueError:
+                print(f"\nInvalid ID. Please enter a number.")
+        elif choice == '9':
+            list_teachers()
+        elif choice == '10':
+            list_students()
         elif choice.lower() == 'q' or choice.lower() == 'quit':
             print("Saving final changes and exiting.")
             break
