@@ -72,6 +72,19 @@ def remove_teacher(teacher_id):
     # A list comprehension is a clean way to do this:
     # app_data['teachers'] = [s for s in app_data['teachers'] if s['id'] != teacher_id]
 
+def add_student(name, instrument):
+    """Adds a student dictionary to the data store."""
+    # Gets the next student ID
+    student_id = app_data['next_student_id']
+    # Creates a new student dictionary
+    new_student = {"id": student_id, "name": name, "instrument": instrument}
+    # Appends the new dictionary
+    app_data['students'].append(new_student)
+    # Increments the 'next_student_id'
+    app_data['next_student_id'] += 1
+    print(f"Core: Student '{name}' added.")
+
+
 def update_student(student_id, **fields):
     """Finds a student by ID and updates their data with provided fields."""
     # Loops through the app_data['students'] list.
@@ -89,3 +102,45 @@ def remove_student(student_id):
     for student in app_data['students']:
         if student['id'] == student_id:
             app_data['students'] = [student for student in app_data['students'] if student['id'] != student_id]
+
+# --- New Receptionist Features ---
+def check_in(student_id, course_id, timestamp=None):
+    """Records a student's attendance for a course."""
+    if timestamp is None:
+        # Gets the current time as a string
+        timestamp = datetime.datetime.now().isoformat()
+    
+    # Creates a check-in record dictionary.
+    check_in_record = {
+        "student_id": student_id,
+        "course_id": course_id,
+        "timestamp": timestamp
+    }
+    # Appends this new record
+    app_data['attendance'].append(check_in_record)
+    print(f"Receptionist: Student {student_id} checked into {course_id}.")
+
+def print_student_card(student_id):
+    """Creates a text file badge for a student."""
+    # Finds the student dictionary in app_data['students'].
+    student_to_print = None
+    for s in app_data['students']:
+        if s['id'] == student_id:
+            student_to_print = s
+            break
+    
+    if student_to_print:
+        # Creates a filename
+        filename = f"{student_id}_card.txt"
+        # Opens the file in write mode.
+        with open(filename, 'w') as f:
+            # Writes the student's details to the file in a nice format.
+            f.write("========================\n")
+            f.write(f"  MUSIC SCHOOL ID BADGE\n")
+            f.write("========================\n")
+            f.write(f"ID: {student_to_print['id']}\n")
+            f.write(f"Name: {student_to_print['name']}\n")
+            f.write(f"Enrolled In: {', '.join(student_to_print.get('enrolled_in', []))}\n")
+        print(f"Printed student card to {filename}.")
+    else:
+        print(f"Error: Could not print card, student {student_id} not found.")
