@@ -33,3 +33,9 @@ Saves all the data to a .json file.
 
 11. Task 11 - Main Interactive Menu
 Runs the main interactive menu for the receptionist.
+
+12. Task 12 - List Teachers
+List all the teachers in the database
+
+13. Task 13 - List Students
+List all the students in the database
