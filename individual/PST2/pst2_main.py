@@ -34,3 +34,58 @@ def save_data(path=DATA_FILE):
     with open(path, 'w') as f:
         json.dump(app_data, f, indent=4)
     print("Data saved successfully.")
+
+
+# --- Full CRUD for Core Data ---
+# Note: We are now working with lists of dictionaries, not lists of objects.
+
+def add_teacher(name, speciality):
+    """Adds a teacher dictionary to the data store."""
+    # Gets the next teacher ID
+    teacher_id = app_data['next_teacher_id']
+    # Creates a new teacher dictionary
+    new_teacher = {"id": teacher_id, "name": name, "speciality": speciality}
+    # Appends the new dictionary
+    app_data['teachers'].append(new_teacher)
+    # Increments the 'next_teacher_id'
+    app_data['next_teacher_id'] += 1
+    print(f"Core: Teacher '{name}' added.")
+
+def update_teacher(teacher_id, **fields):
+    """Finds a teacher by ID and updates their data with provided fields."""
+    # Loops through the app_data['teachers'] list.
+    for teacher in app_data['teachers']:
+        if teacher['id'] == teacher_id:
+            # Uses the .update() method on the teacher dictionary to apply the 'fields'.
+            teacher.update(fields)
+            print(f"Teacher {teacher_id} updated.")
+            return
+    print(f"Error: Teacher with ID {teacher_id} not found.")
+
+def remove_teacher(teacher_id):
+    """Removes a teacher from the data store."""
+    # Finds the teacher dictionary in app_data['teachers'] with the matching ID.
+    for teacher in app_data['teachers']:
+        if teacher['id'] == teacher_id:
+            app_data['teachers'] = [teacher for teacher in app_data['teachers'] if teacher['id'] != teacher_id]
+    # If found, use the .remove() method on the list to delete it.
+    # A list comprehension is a clean way to do this:
+    # app_data['teachers'] = [s for s in app_data['teachers'] if s['id'] != teacher_id]
+
+def update_student(student_id, **fields):
+    """Finds a student by ID and updates their data with provided fields."""
+    # Loops through the app_data['students'] list.
+    for student in app_data['students']:
+        if student['id'] == student_id:
+            # Uses the .update() method on the student dictionary to apply the 'fields'.
+            student.update(fields)
+            print(f"Student {student_id} updated.")
+            return
+    print(f"Error: Student with ID {student_id} not found.")
+
+def remove_student(student_id):
+    """Removes a student from the data store."""
+    # Finds the student dictionary in app_data['students'] with the matching ID.
+    for student in app_data['students']:
+        if student['id'] == student_id:
+            app_data['students'] = [student for student in app_data['students'] if student['id'] != student_id]
