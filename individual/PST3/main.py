@@ -4,38 +4,42 @@ from app.schedule import ScheduleManager
 def front_desk_daily_roster(manager, day):
     """Displays a pretty table of all lessons on a given day."""
     print(f"\n--- Daily Roster for {day} ---")
-    # Notice: This code does not need to change. It doesn't care where the Course class lives.
-    # It only talks to the manager.
-    # TODO: Call a method on the manager to get the day's lessons and print them.
-    pass
+    lessons = manager.get_lessons_by_day(day)
+    if not lessons:
+        print("No lessons scheduled.")
+        return
+    for lesson in lessons:
+        print(f"{lesson['start_time']} | {lesson['course_name']} ({lesson['instrument']}) "
+              f"with {lesson['teacher_name']} in {lesson['room']}")
 
 def switch_course(manager, student_id, from_course_id, to_course_id):
-    # TODO: Implement the logic to switch a student by calling methods on the manager.
-    pass
+     manager.switch_student_course(student_id, from_course_id, to_course_id)
 
 def main():
     """Main function to run the MSMS application."""
-    manager = ScheduleManager() # Create ONE instance of the application brain.
+    manager = ScheduleManager() 
     
     while True:
         print("\n===== MSMS v3 (Object-Oriented) =====")
         print('1: Daily Roster')
         print('2: Switch Course')
         print('q: Quit')
-        # TODO: Create a menu for the new PST3 functions.
-        # Get user input and call the appropriate view function, passing 'manager' to it.
+
         choice = input("Enter choice: ")
         if choice == '1':
             day = input("Enter day (e.g., Monday): ")
             front_desk_daily_roster(manager, day)
         elif choice == '2':
-            student_id = input("")
-            from_course_id = input("")
-            to_course_id = input()
-            switch_course(manager, student_id, from_course_id, to_course_id)
-            pass
+            try:
+                student_id = int(input("Enter student ID: "))
+                from_course_id = int(input("Enter current course ID: "))
+                to_course_id = int(input("Enter new course ID: "))
+                switch_course(manager, student_id, from_course_id, to_course_id)
+            except ValueError:
+                print("Please enter a valid ID")
+             
 
-        elif choice.lower() == 'q':
+        elif choice.lower() == 'q' or choice.lower() == 'quit':
             break
         
 if __name__ == "__main__":
