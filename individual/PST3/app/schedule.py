@@ -1,4 +1,5 @@
 import json
+import datetime
 from app.student import StudentUser
 from app.teacher import TeacherUser, Course
 
@@ -10,9 +11,7 @@ class ScheduleManager:
         self.teachers = []
         self.courses = []
         self.attendance_log = []
-        self.next_student_id = 1
-        self.next_teacher_id = 1
-        self.next_course_id = 1
+        # ... (next_id counters) ...
         self._load_data()
 
     def _load_data(self):
@@ -20,28 +19,69 @@ class ScheduleManager:
         try:
             with open(self.data_path, 'r') as f:
                 data = json.load(f)
-                # TODO: Load students, teachers, and courses as before.
-                self.students = {s['id']: StudentUser(s['id'], s['name']) for s in data.get("students", [])}
-                self.teachers = {t['id']: TeacherUser(t['id'], t['name'], t['specialty']) for t in data.get("teachers", [])}
-                self.courses = [Course(**course_data) for course_data in data.get("courses", [])]
+                
+                self.students = data.get("students", [])
 
-                # TODO: Correctly load the attendance log.
-                # Use .get() with a default empty list to prevent errors if the key doesn't exist.
+                for s in data.get("students", []):
+                    student = StudentUser(s["id"], s["name"])
+                    student.enrolled_course_ids = s.get("enrolled_course_ids", [])
+                    self.students.append(student)
+
+                for t in data.get("teachers", []):
+                    teacher = TeacherUser(t["id"], t["name"], t["speciality"])
+                    self.teachers.append(teacher)
+
+                for c in data.get("courses", []):
+                    course = Course(c["id"], c["name"], c["instrument"], c["teacher_id"])
+                    course.enrolled_student_ids = c.get("enrolled_student_ids", [])
+                    course.lessons = c.get("lessons", [])
+                    self.courses.append(course)
+
                 self.attendance_log = data.get("attendance", [])
         except FileNotFoundError:
             print("Data file not found. Starting with a clean state.")
     
     def _save_data(self):
         """Converts object lists back to dictionaries and saves to JSON."""
-        # TODO: Create a 'data_to_save' dictionary.
         data_to_save = {
             "students": [s.__dict__ for s in self.students],
             "teachers": [t.__dict__ for t in self.teachers],
             "courses": [c.__dict__ for c in self.courses],
-            # TODO: Add the attendance_log to the dictionary to be saved.
-            # Since it's already a list of dicts, no conversion is needed.
             "attendance": self.attendance_log,
             # ... (next_id counters) ...
         }
         with open(self.data_path, 'w') as f:
             json.dump(data_to_save, f, indent=4)
+
+    def check_in(self, student_id, course_id):
+        """Records a student's attendance for a course after validation."""
+        student = self.find_student_by_id(student_id)
+        course = self.find_course_by_id(course_id)
+        
+        if not student or not course:
+            print("Error: Check-in failed. Invalid Student or Course ID.")
+            return False
+            
+        timestamp = datetime.datetime.now().isoformat()
+        check_in_record = {"student_id": student_id, "course_id": course_id, "timestamp": timestamp}
+        
+
+        self.attendance_log.append(check_in_record)
+        self._save_data() 
+        print(f"Success: Student {student.name} checked into {course.name}.")
+        return True
+    
+    # TODO: Also implement find_student_by_id and find_course_by_id helper methods.
+    def find_student_by_id(self, student_id):
+        """Find a StudentUser object using the given ID, or return None if not found"""
+        for student in self.students:
+            if student.id == student_id:
+                return student
+        return None
+    
+    def find_course_by_id(self, course_id):
+        """Find a Course object using the given ID, or return None if not found"""
+        for course in self.courses:
+            if course.id == course_id:
+                return course
+        return None

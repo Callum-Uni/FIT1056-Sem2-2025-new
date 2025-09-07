@@ -3,7 +3,6 @@ import datetime
 
 def check_in(self, student_id, course_id):
     """Records a student's attendance for a course after validation."""
-    # This implementation remains the same, but it will now function correctly.
     student = self.find_student_by_id(student_id)
     course = self.find_course_by_id(course_id)
     
