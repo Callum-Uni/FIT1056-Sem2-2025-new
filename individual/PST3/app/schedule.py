@@ -9,9 +9,10 @@ class ScheduleManager:
         self.students = []
         self.teachers = []
         self.courses = []
-        # TODO: Initialize the new attendance_log attribute as an empty list.
         self.attendance_log = []
-        # ... (next_id counters) ...
+        self.next_student_id = 1
+        self.next_teacher_id = 1
+        self.next_course_id = 1
         self._load_data()
 
     def _load_data(self):
@@ -20,7 +21,9 @@ class ScheduleManager:
             with open(self.data_path, 'r') as f:
                 data = json.load(f)
                 # TODO: Load students, teachers, and courses as before.
-                # ...
+                self.students = {s['id']: StudentUser(s['id'], s['name']) for s in data.get("students", [])}
+                self.teachers = {t['id']: TeacherUser(t['id'], t['name'], t['specialty']) for t in data.get("teachers", [])}
+                self.courses = [Course(**course_data) for course_data in data.get("courses", [])]
 
                 # TODO: Correctly load the attendance log.
                 # Use .get() with a default empty list to prevent errors if the key doesn't exist.
